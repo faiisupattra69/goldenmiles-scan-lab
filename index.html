@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tgzylnPYhL4nOw8InaG3ErlqgJ2WmNrmNKvN4omfv+A=' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bhalRClwe/TyphM4F+QffXlgOCXBsTwIgSmbjMrV0OU=' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ทดลองสแกน เงินเหลือ</title>
 <meta name="robots" content="noindex,nofollow">
@@ -125,7 +125,7 @@ $('last').oninput = () => { st.last = $('last').value; keep(); };
 
 // รายได้: รวมจากหลายแอป
 const label = (a) => APPS[a] || a || '';
-const logo = (a) => APPS[a] ? el('span', { className: 'lg im', ariaHidden: 'true' }, el('img', { src: `logo-${a}.webp`, alt: '' })) : el('span', { className: 'lg', ariaHidden: 'true', textContent: a === '+' ? '+' : a ? label(a)[0] : '–' }); // โลโก้จากไฟล์ทางการ
+const logo = () => ''; // ชื่อแอปเป็นตัวหนังสือเท่านั้น (โลโก้ต้องขออนุญาตก่อน)
 function income(c) {
   const S = st.src, sum = S.reduce((a, x) => a + x.v, 0); $('v-income').value = sum ? fmt(Math.round(sum * 100) / 100) : ''; cls('income', c ?? (sum && 'ok'));
   $('src').replaceChildren(...S.map((x, i) => { const inp = el('input', { inputMode: 'none', readOnly: true, value: fmt(x.v), id: 's-' + i, onclick: () => pad('income', '', x) }); inp.setAttribute('aria-label', 'ยอดจาก ' + (label(x.app) || 'แอปที่ไม่ระบุ'));
