@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tgzylnPYhL4nOw8InaG3ErlqgJ2WmNrmNKvN4omfv+A=' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ทดลองสแกน เงินเหลือ</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:Anuphan;font-weight:100 700;font-display:swap;src:url(anuphan-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Anuphan;font-weight:100 700;font-display:swap;src:url(anuphan-thai-wght-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+</style>
 <style>
 :root{color-scheme:light;--bg:#F5F6FA;--sf:#fff;--sf2:#EEF0F8;--sf3:#E5E7F2;--bd:#D8DBE8;--bh:#B0B5CC;--gold:#FFC21A;--gd:rgba(255,194,26,.16);--gt:#8A5E00;--gr:#1A9E6E;--grt:#147A55;--grd:rgba(26,158,110,.1);--red:#C83030;--tx:#2A2740;--ts:#5A6080;--td:#6f6c88;--pg:#DDE0EE;--k1:#EBEEF8;--k2:#D5DBED;--ks:rgba(90,96,128,.34)}
 :root[data-m=dark]{color-scheme:dark;--bg:#1C1F2A;--sf:#242838;--sf2:#2C3045;--sf3:#323650;--bd:#3A3F56;--bh:#4A5070;--gold:#F4B740;--gd:rgba(244,183,64,.15);--gt:#F4B740;--gr:#56D7A2;--grt:#56D7A2;--grd:rgba(86,215,162,.12);--red:#FF6060;--tx:#F0F2FF;--ts:#A3A9C6;--td:#8A90B0;--pg:#13151E;--k1:#424868;--k2:#343A56;--ks:rgba(0,0,0,.36)}
@@ -196,7 +200,7 @@ async function boot() {
   const TOT = 30714804, [wasm, det, num, th, numKeys, thKeys] = await grab([['ort.wasm'], ['det.json', 2], ['rec-num.json', 2], ['rec-th.json', 2], ['keys-num.txt', 1], ['keys-th.txt', 1]], (g) => say(`กำลังเตรียมตัวอ่าน ${Math.min(99, Math.round(g / TOT * 100))}% (ครั้งแรกครั้งเดียว)`));
   say('ใกล้เสร็จแล้ว…'); const files = { wasm, det, num, th, numKeys, thKeys };
   try {
-    const w = new Worker('worker.js', { type: 'module' }), wait = new Map(); let id = 0;
+    /* เปิดผ่าน blob เพื่อให้ตัวอ่านติดล็อกห้ามส่งข้อมูลออกชุดเดียวกับหน้า */ const bu = URL.createObjectURL(new Blob([`const q = []; onmessage = (e) => q.push(e); import(${JSON.stringify(new URL('worker.js', location.href).href)}).then(() => q.forEach((e) => onmessage(e)), () => postMessage({ id: 1, err: 'worker' }))`], { type: 'text/javascript' })), w = new Worker(bu, { type: 'module' }), wait = new Map(); let id = 0;
     const post = (m) => new Promise((ok, no) => { m.id = ++id; wait.set(id, [ok, no]); w.postMessage(m); });
     w.onmessage = ({ data }) => { const p = wait.get(data.id); wait.delete(data.id); data.err ? p[0 + 1](Error(data.err)) : p[0](data.r); };
     w.onerror = (e) => { e.preventDefault?.(); for (const [, no] of wait.values()) no(Error('worker')); wait.clear(); };
